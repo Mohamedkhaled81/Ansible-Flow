@@ -1,0 +1,70 @@
+# ===== Ansible =====
+# Retry files from failed playbook runs
+*.retry
+
+# Local fact cache / control path / temp dirs
+.ansible/
+fact_cache/
+facts_cache/
+.cache/
+
+# Installed Galaxy roles & collections (reinstall from requirements.yml)
+collections/ansible_collections/
+roles/*.galaxy/
+galaxy_roles/
+
+# Logs
+*.log
+ansible.log
+
+# Molecule / testing
+.molecule/
+molecule/*/.cache/
+.tox/
+.pytest_cache/
+tests/output/
+
+# ===== Secrets =====
+# Vault password files (vaulted *content* is safe to commit, the password is not)
+.vault_pass
+.vault_pass.txt
+.vault-password
+vault_pass*
+*.vault_pass
+.vault_password*
+
+# SSH keys and certificates
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.ppk
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local overrides
+*.local.yml
+*.local.yaml
+inventory/*.local*
+
+# ===== Python =====
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+
+# ===== Editors / OS =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
