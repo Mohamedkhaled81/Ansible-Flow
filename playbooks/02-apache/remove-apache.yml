@@ -1,0 +1,16 @@
+---
+- name: Stop Apache and remove it.
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Stop Apache
+      ansible.builtin.service:
+        name: apache2
+        state: stopped # make sure it is stopped
+        enabled: false
+
+    - name: Remove apache2
+      ansible.builtin.apt:
+        name: apache2
+        state: absent # make sure it is removed from the server

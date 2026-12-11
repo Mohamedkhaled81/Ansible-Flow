@@ -1,78 +1,108 @@
-# Ansible
+# Ansible Deep Dive
 
-Ansible playbooks and roles for automating server configuration.
+My workspace for an Ansible Deep Dive course: playbooks, roles and notes, organized by topic.
 
-## Requirements
+The lab runs on AWS: two Ubuntu EC2 instances (`web` and `db`) managed from my local machine.
 
-- Python 3.14 (any recent Python 3 should work)
-- Ansible 15.1.0 (ansible-core 2.22.1)
-- SSH access to the managed hosts
+## Project structure
+
+```
+.
+├── ansible.cfg              # Project settings (default inventory, roles path)
+├── requirements.txt         # Python packages: ansible, boto3
+├── inventory/
+│   ├── hosts.example.ini    # Template, committed
+│   └── hosts.ini            # Real IPs, git-ignored
+├── playbooks/
+│   ├── 01-basics/           # Connectivity and first playbooks
+│   ├── 02-apache/           # Installing and removing packages and services
+│   └── 03-aws/              # AWS modules (run on localhost)
+├── roles/                   # Custom roles
+└── notes/                   # Course notes
+```
+
+Each new topic gets the next numbered folder in `playbooks/`, for example `04-variables/`.
 
 ## Setup
 
-Create a virtual environment and install Ansible:
+### 1. Python environment
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install ansible==15.1.0
+pip install -r requirements.txt
 ```
 
-Check the installation:
+### 2. Inventory
 
 ```bash
-ansible --version
+cp inventory/hosts.example.ini inventory/hosts.ini
 ```
 
-If the project uses Galaxy roles or collections, install them with:
+Replace the placeholders in `hosts.ini` with the EC2 public IPs.
+
+### 3. SSH access
+
+Put the AWS key pair file in `.awsKey/` (git-ignored) and restrict its permissions:
 
 ```bash
-ansible-galaxy install -r requirements.yml
+chmod 400 .awsKey/ansibleKey.pem
 ```
 
-## Project layout
-
-The suggested layout is:
-
-```
-.
-├── ansible.cfg          # Project-wide Ansible settings
-├── inventory/
-│   ├── hosts.yml        # Managed hosts and groups
-│   ├── group_vars/      # Variables per group
-│   └── host_vars/       # Variables per host
-├── playbooks/           # Playbooks
-├── roles/               # Custom roles
-└── requirements.yml     # Galaxy roles and collections
-```
-
-## Usage
-
-Check that all hosts are reachable:
+Copy your own public key to each instance, so Ansible can log in with it:
 
 ```bash
-ansible all -i inventory/hosts.yml -m ping
+ssh-copy-id -f -i ~/.ssh/id_rsa.pub -o "IdentityFile ./.awsKey/ansibleKey.pem" ubuntu@<ec2-public-ip>
 ```
 
-Run a playbook:
+### 4. AWS credentials
+
+Only needed for the playbooks in `playbooks/03-aws/`:
 
 ```bash
-ansible-playbook -i inventory/hosts.yml playbooks/site.yml
+aws configure
 ```
 
-Do a dry run first to see what would change:
+### 5. Check the connection
 
 ```bash
-ansible-playbook -i inventory/hosts.yml playbooks/site.yml --check --diff
+ansible all -m ping
 ```
+
+## Running playbooks
+
+`ansible.cfg` sets the inventory, so `-i` isn't needed:
+
+```bash
+ansible-playbook playbooks/01-basics/ping.yml
+```
+
+Useful options:
+
+| Option | What it does |
+|---|---|
+| `--check --diff` | Dry run: shows what would change |
+| `--limit web` | Runs on one group or host only |
+| `--syntax-check` | Checks the playbook without running it |
+| `-v` to `-vvvv` | More output, for debugging |
+
+## Playbooks
+
+| Playbook | Hosts | What it does |
+|---|---|---|
+| `01-basics/ping.yml` | all | Checks that Ansible can reach every host |
+| `02-apache/install-apache.yml` | web | Installs Apache, starts it and enables it at boot |
+| `02-apache/remove-apache.yml` | web | Stops Apache and uninstalls it |
+| `03-aws/iam-group.yml` | localhost | Creates the `StaffGroup` IAM group |
+
+`03-aws/iam-group.yml` fails on the current AWS account: the organization's service control policy denies `iam:CreateGroup`.
 
 ## Secrets
 
-Encrypt sensitive variables with Ansible Vault:
+These are git-ignored and must never be committed:
 
-```bash
-ansible-vault encrypt inventory/group_vars/all/vault.yml
-ansible-playbook -i inventory/hosts.yml playbooks/site.yml --ask-vault-pass
-```
+- `.awsKey/` and any `*.pem` or `*.key` file
+- `inventory/hosts.ini`
+- Vault password files and `.env` files
 
-Encrypted vault files are safe to commit. Vault password files, SSH keys and `.env` files are listed in `.gitignore` and must never be committed.
+Encrypt secret variables with Ansible Vault; encrypted files are safe to commit.

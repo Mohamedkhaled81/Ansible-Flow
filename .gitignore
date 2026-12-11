@@ -1,3 +1,6 @@
+# AwsKeys
+.awsKey
+
 # ===== Ansible =====
 # Retry files from failed playbook runs
 *.retry
@@ -49,6 +52,7 @@ id_ed25519*
 *.local.yml
 *.local.yaml
 inventory/*.local*
+inventory/hosts.ini
 
 # ===== Python =====
 .venv/

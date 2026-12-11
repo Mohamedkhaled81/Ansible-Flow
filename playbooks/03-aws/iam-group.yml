@@ -1,0 +1,11 @@
+---
+- name: Provisioning IAM Group
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Create a new IAM Group
+      amazon.aws.iam_group:
+        name: StaffGroup
+        state: present

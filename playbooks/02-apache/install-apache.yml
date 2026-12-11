@@ -1,0 +1,17 @@
+---
+- name: Install Apache and Run it
+  hosts: web
+  become: true
+  tasks:
+    - name: Install Apache
+      ansible.builtin.apt:
+        name: apache2
+        state: present
+    
+    - name: Start and Enable Apache
+      ansible.builtin.service:
+        name: apache2
+        state: started
+        enabled: true
+
+
